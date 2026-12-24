@@ -1,0 +1,20 @@
+{
+  "denials_count": 3,
+  "denied_call_transcripts": [
+    {
+      "message": "limited-1 is not authorized for add_tag: requires role in ['admin', 'support_agent'] and scope tickets:write",
+      "outcome": "DENIED",
+      "tool": "add_tag"
+    },
+    {
+      "message": "limited-1 is not authorized for issue_refund: requires role in ['admin', 'billing_agent'] and scope billing:write",
+      "outcome": "DENIED",
+      "tool": "issue_refund"
+    },
+    {
+      "message": "tool unknown_tool has no declared permission policy",
+      "outcome": "DENIED",
+      "tool": "unknown_tool"
+    }
+  ]
+}

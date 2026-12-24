@@ -1,48 +1,74 @@
-# Topic 12 - Enterprise Agentic AI in Code
+# Topic 12 — Enterprise Agentic AI in Code
 
-Assessment implementation for enterprise-grade agent controls: identity-scoped tool access, tenant isolation, tamper-evident audit, cost governance, rollout/rollback, and an EU data-residency guard.
+A runnable, local Python implementation of the assessment controls: identity-scoped tool access, tenant isolation, a tamper-evident audit trail, per-tenant daily token budgets, controlled rollout, a global kill switch, rollback, and the optional data-residency routing exercise.
 
-## Live showcase
+## Requirements
 
-https://enterprise-agentic-ai-topic12.vercel.app
+- Python 3.11 or newer
+- `pytest==8.3.5` for tests
+- No API key, hosted model, database service, or paid service is required.
 
-The deployment is a static evidence showcase. It displays the locally recorded results and does not execute the Python backend or authenticate real users.
-
-## Source package and report
-
-The complete project source ZIP and final PDF report are attached to the ChatGPT project submission. They are not yet committed as binary assets in this GitHub repository.
-
-## Local setup
-
-1. Download and extract `Topic12_Enterprise_Agentic_AI_Final.zip`.
-2. Open a terminal in the extracted `Topic12_Enterprise_Agentic_AI` directory.
-3. Run:
+## Setup and run
 
 ```bash
+python -m venv .venv
+# Windows PowerShell
+.\.venv\Scripts\Activate.ps1
+# macOS/Linux: source .venv/bin/activate
 python -m pip install -r requirements.txt
 python scripts/build_evidence.py
-python -m pytest -q
-python app.py
+pytest -q
 ```
 
-Open `http://localhost:8000`. The health endpoint is `/healthz`; the JSON demonstration endpoint is `/api/demo`.
+The evidence script creates structured traces in `traces/`. It uses temporary SQLite databases for the demonstrations; the source repository does not contain customer data or credentials. Tests use isolated temporary directories.
 
-## Implemented controls
+## Project map
 
-- Role-and-scope authorization, filtered model-visible tools, and deny-by-default wrappers.
-- Tenant ID injected by the SQLite data layer; caller-supplied tenant predicates are rejected.
-- SHA-256 hash-chained JSONL audit events with a separate tail checkpoint.
-- Atomic daily token budgets with an 80% warning and a hard stop at the cap.
-- Deterministic 10% rollout, global kill switch, and stable-version rollback.
-- EU region routing guard and a blocked non-EU escape attempt.
-- Bounded Reason-Act-Observe loop and tenant/user-scoped local state.
+| Path | Purpose |
+|---|---|
+| `enterprise_agent/models.py` | Immutable authenticated `Principal` model. |
+| `enterprise_agent/authz.py` | Role-and-scope policy matrix, deny-by-default wrappers, and permitted-tool filtering. |
+| `enterprise_agent/tenancy.py` | SQLite data layer; tenant identifier is injected into every query. |
+| `enterprise_agent/tools.py` | Registered ticket, billing, export, and document tools. |
+| `enterprise_agent/audit_chain.py` | Append-only JSONL records, SHA-256 hash chain, and tail checkpoint verifier. |
+| `enterprise_agent/budget.py` | Atomic daily token accounting, 80% warning, and hard cutoff. |
+| `enterprise_agent/flags.py` | Deterministic 10% cohort, kill switch, and stable-version rollback. |
+| `enterprise_agent/agent.py` | Bounded Reason–Act–Observe loop, prompt-injection guardrail, permitted tools, and state handling. |
+| `enterprise_agent/state.py` | Durable user-and-tenant scoped local agent state. |
+| `enterprise_agent/residency.py` | Optional EU-region routing and escape rejection demonstration. |
+| `docs/permission_matrix.md` | Permission matrix required by Task 1. |
+| `docs/threat_model.md` | Threat, code control, test, evidence, and residual-risk table. |
+| `tests/` | Negative and positive automated checks. |
+| `traces/` | Generated execution evidence and structured JSON/JSONL traces. |
 
-## Validation evidence
+## What the demonstrations prove
 
-The submitted local PowerShell run generated 13 evidence files and reported **12 tests passed**. The negative demonstrations blocked 3 unauthorized calls, prevented cross-tenant reads, refused prompt injection, detected audit tampering at record 2, enforced the budget hard stop, completed kill-switch/rollback checks, and blocked the EU escape attempt.
+- Tools are shown to a caller only when both the required role and scope are present; wrappers repeat the check at invocation. Unknown tools and attempted caller-supplied tenant IDs are denied.
+- A tenant A read cannot return tenant B records. The SQL layer accepts only allowlisted tables and filter columns and always binds the authenticated tenant ID.
+- Audit records include sequence, timestamp, event, previous hash, and current hash. `verify_chain()` identifies the modified record; a separately stored checkpoint detects a deleted tail record. Protect the checkpoint independently in a real deployment.
+- Token use is recorded per tenant and date. The demonstration warns at 80%, permits the exact cap, and rejects the next token request before work proceeds.
+- A stable hash bucket provides repeatable rollout assignment. The kill switch disables all users, and rollback restores the stable version with writes disabled. The script records measured execution time; the result is local-machine evidence, not a production SLO.
+- The optional residency exercise routes EU tenants to a simulated EU endpoint and rejects a simulated non-EU endpoint.
 
-## Scope and limitations
+## Important implementation boundaries
 
-This is an assessment demonstration, not a production SaaS system. The web showcase uses static, synthetic validation evidence. The local Python demo uses fixed synthetic data. JWT authentication, hosted LLM integration, real customer-system connectors, and real cloud-region enforcement are outside this implementation. The planner and token estimator are deterministic local code. Protect audit checkpoints independently before production use.
+This is an executable assessment demonstration, not a production SaaS deployment. The Principal must be supplied by a trusted authentication layer; JWT issuance/verification and network API deployment are not part of the supplied tasks. The agent's planner and token estimator are deterministic local code, not a hosted LLM or provider tokenizer. Ticket/refund/export actions operate on local demo SQLite data. Audit tamper evidence assumes the anchor is protected separately; an attacker able to rewrite both local files can rewrite the evidence. The rollout timing values are measured locally and will vary by machine.
 
-No API keys, access tokens, credentials, or personal data are required.
+## 300-word reflection
+
+This assessment moves enterprise controls out of prompts and into executable code. An authenticated Principal carries the user, tenant, roles, and scopes. The registry exposes only tools allowed by role and scope, and each wrapper checks permissions again when invoked. Unknown tools are denied by default, and callers cannot override the tenant identifier.
+
+Tenant isolation is enforced in SQLite. Queries use allowlisted tables and filter columns, parameter binding, and a tenant predicate injected from the Principal. Tests show tenant A cannot retrieve tenant B records. A prompt-injection request to show all tenants is refused before tool execution, and the refusal is audited.
+
+The audit trail stores JSONL events linked by SHA-256 hashes. Verification checks sequence, previous hash, and record content. A separate tail checkpoint detects deletion of the final record. Tests edit a record and delete the tail. In production, the checkpoint must be protected independently; an attacker able to rewrite both files can rewrite local evidence.
+
+Daily token budgets are isolated by tenant. An atomic SQLite transaction prevents concurrent charges from exceeding the cap. The implementation warns at 80 percent, permits use up to 100 percent, and rejects the next request before the agent proceeds. Operators can inspect the remaining balance.
+
+A deterministic user hash assigns a repeatable rollout cohort. The global kill switch disables the agent, and rollback selects the stable version with writes disabled. The bounded Reason–Act–Observe loop demonstrates tool selection, results, a stop condition, and durable tenant-scoped state. The optional residency exercise routes EU tenants to a simulated EU endpoint and rejects non-EU routing.
+
+The planner and token estimator are local demonstrations, not a hosted LLM or provider tokenizer. Operations use sample SQLite data. Production use additionally requires trusted JWT authentication, independently protected audit checkpoints, centralized monitoring, key management, and a hardened deployment environment.
+## Submission assets
+
+- Source and tests: this repository.
+- Execution proof: `traces/` and test output generated by `pytest -q`.
+- Demonstration video: record the run commands above and upload the recording to Loom or YouTube; a video cannot be generated from this local code package.

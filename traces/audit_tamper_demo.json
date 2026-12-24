@@ -1,0 +1,6 @@
+{
+  "expected_result": "(False, 2)",
+  "reported_bad_record": 2,
+  "tampered_record": 2,
+  "verify_chain_valid": false
+}

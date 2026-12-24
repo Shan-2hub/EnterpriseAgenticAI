@@ -1,0 +1,33 @@
+{
+  "exact_100_percent": {
+    "cap_tokens": 100,
+    "day": "2026-12-24",
+    "hard_stop": false,
+    "percent_used": 100.0,
+    "remaining_tokens": 0,
+    "tenant_id": "tenant_a",
+    "used_tokens": 100,
+    "warn": true
+  },
+  "operator_remaining_budget": {
+    "cap_tokens": 100,
+    "day": "2026-12-24",
+    "remaining_tokens": 0,
+    "tenant_id": "tenant_a",
+    "used_tokens": 100
+  },
+  "over_budget_attempt": {
+    "message": "tenant_a daily token budget exhausted: used=100, requested=1, cap=100",
+    "outcome": "HARD_STOP"
+  },
+  "warning_at_80_percent": {
+    "cap_tokens": 100,
+    "day": "2026-12-24",
+    "hard_stop": false,
+    "percent_used": 80.0,
+    "remaining_tokens": 20,
+    "tenant_id": "tenant_a",
+    "used_tokens": 80,
+    "warn": true
+  }
+}

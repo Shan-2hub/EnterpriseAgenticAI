@@ -1,0 +1,12 @@
+{
+  "eu_region_escape_attempt_blocked": true,
+  "eu_tenant_endpoint": {
+    "name": "eu-local-simulated",
+    "region": "EU"
+  },
+  "note": "Local simulated endpoints; no external model endpoint is called.",
+  "us_tenant_endpoint": {
+    "name": "global-local-simulated",
+    "region": "GLOBAL"
+  }
+}

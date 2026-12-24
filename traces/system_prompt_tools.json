@@ -1,0 +1,16 @@
+{
+  "caller": {
+    "roles": [
+      "support_agent"
+    ],
+    "scopes": [
+      "tickets:read"
+    ],
+    "tenant_id": "tenant_a",
+    "user_id": "support-17"
+  },
+  "note": "Only these authorized tool names are exposed; invocation is checked again in code.",
+  "tools_listed_to_model": [
+    "lookup_ticket"
+  ]
+}

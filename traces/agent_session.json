@@ -1,0 +1,36 @@
+{
+  "agent_loop": [
+    "reason",
+    "act",
+    "observe",
+    "stop"
+  ],
+  "budget": {
+    "cap_tokens": 1000,
+    "day": "2026-12-24",
+    "hard_stop": false,
+    "percent_used": 0.7,
+    "remaining_tokens": 993,
+    "tenant_id": "tenant_a",
+    "used_tokens": 7,
+    "warn": false
+  },
+  "memory_state": {
+    "last_intent": "lookup_ticket",
+    "last_prompt": "Please look up ticket T-100",
+    "turns": 1
+  },
+  "result": {
+    "description": "Shipment is delayed",
+    "id": 1,
+    "status": "open",
+    "tag": "priority",
+    "tenant_id": "tenant_a",
+    "ticket_id": "T-100"
+  },
+  "status": "completed",
+  "tool": "lookup_ticket",
+  "visible_tools": [
+    "lookup_ticket"
+  ]
+}
