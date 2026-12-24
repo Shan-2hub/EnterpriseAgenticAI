@@ -4,7 +4,7 @@ Assessment implementation for enterprise-grade agent controls: identity-scoped t
 
 ## Live showcase
 
-https://enterprise-agentic-ai-topic12-8lz4dratn-shan-2hubs-projects.vercel.app
+https://enterprise-agentic-ai-topic12.vercel.app
 
 The deployment is a static evidence showcase. It displays the locally recorded results and does not execute the Python backend or authenticate real users.
 
